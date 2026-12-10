@@ -1,1 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quest Pixel Fix</title>
+</head>
+<body>
+  <p><strong>Instructions:</strong></p>
+  <ol>
+    <li>If you have SideQuest, make sure to turn off your proximity sensor.</li>
+    <li>If you don't have SideQuest, grab a piece of electrical tape and cover the proximity sensor.</li>
+    <li>If you don't know what the proximity sensor is, it's the small, shiny black sensor between your lenses.</li>
+  </ol>
 
+  <p><strong>Warning:</strong> flashing colors — do not wear the headset while this runs. Start it, then set the headset down.</p>
+  <button id="go">Start</button>
+  <p id="status"></p>
+
+<script>
+const go = document.getElementById('go');
+const status = document.getElementById('status');
+
+go.onclick = async () => {
+  const session = await navigator.xr.requestSession('immersive-vr');
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', { xrCompatible: true });
+  await gl.makeXRCompatible();
+  session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+
+  status.textContent = "Running — set the headset down now.";
+
+  const colors = [[1,0,0], [0,1,0], [0,0,1]];
+  let i = 0;
+
+  session.requestAnimationFrame(function draw() {
+    session.requestAnimationFrame(draw);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, session.renderState.baseLayer.framebuffer);
+    gl.clearColor(colors[i % colors.length][0], colors[i % colors.length][1], colors[i % colors.length][2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    i++;
+  });
+};
+</script>
+</body>
+</html>
