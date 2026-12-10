@@ -1,119 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Quest Pixel Fix</title>
-<style>
-  body {
-    margin: 0;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-family: -apple-system, system-ui, sans-serif;
-    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-    background-size: 400% 400%;
-    animation: shift 1s ease infinite;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    box-sizing: border-box;
-  }
-  @keyframes shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  h1 {
-    font-size: 1.8em;
-    margin-bottom: 0.2em;
-  }
-  p {
-    max-width: 480px;
-    line-height: 1.5;
-    color: #cfd8e3;
-  }
-  #go {
-    margin-top: 24px;
-    padding: 16px 40px;
-    font-size: 1.2em;
-    font-weight: 600;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #ff5f6d, #ffc371);
-    color: #1a1a2e;
-    cursor: pointer;
-    box-shadow: 0 4px 20px rgba(255, 95, 109, 0.4);
-  }
-  #go:active {
-    transform: scale(0.97);
-  }
-  #status {
-    margin-top: 16px;
-    font-size: 0.95em;
-    color: #ffc371;
-  }
-  .warn {
-    margin-top: 20px;
-    font-size: 0.85em;
-    color: #ff8a8a;
-    max-width: 480px;
-  }
-</style>
-</head>
-<body>
-  <h1>🩹 Quest Pixel Fix</h1>
-  <p>Flashes full-screen colors to try to unstick a pixel. Cover the headset's proximity sensor with tape first, so it doesn't fall asleep when set down.</p>
-  <button id="go">Start</button>
-  <div id="status"></div>
-  <p class="warn">⚠️ Do not wear the headset while this runs. Start it, then set the headset down without looking into the lenses.</p>
-
+<button id="go">Start (headset OFF your head)</button>
 <script>
-const go = document.getElementById('go');
-const status = document.getElementById('status');
-
 go.onclick = async () => {
-  if (!navigator.xr) {
-    status.textContent = "WebXR not available in this browser.";
-    return;
-  }
-  try {
-    const session = await navigator.xr.requestSession('immersive-vr');
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl', { xrCompatible: true });
-    await gl.makeXRCompatible();
-    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
-
-    go.style.display = 'none';
-    status.textContent = "Running — set the headset down now.";
-
-    const colors = [
-      [1, 0, 0], [0, 1, 0], [0, 0, 1],
-      [1, 1, 1], [0, 0, 0], [1, 1, 0], [0, 1, 1], [1, 0, 1]
-    ];
-    let i = 0;
-    let lastSwitch = 0;
-
-    session.requestAnimationFrame(function draw(time, frame) {
-      session.requestAnimationFrame(draw);
-      if (time - lastSwitch > 200) {
-        i = (i + 1) % colors.length;
-        lastSwitch = time;
-      }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, session.renderState.baseLayer.framebuffer);
-      gl.clearColor(colors[i][0], colors[i][1], colors[i][2], 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    });
-
-    session.addEventListener('end', () => {
-      go.style.display = 'inline-block';
-      status.textContent = "Stopped.";
-    });
-  } catch (err) {
-    status.textContent = "Couldn't start VR: " + err.message;
-  }
+  const s = await navigator.xr.requestSession('immersive-vr');
+  const gl = document.createElement('canvas').getContext('webgl', {xrCompatible: true});
+  await gl.makeXRCompatible();
+  s.updateRenderState({baseLayer: new XRWebGLLayer(s, gl)});
+  const colors = [[1,0,0], [0,1,0], [0,0,1], [1,1,1], [0,0,0]];
+  let i = 0;
+  s.requestAnimationFrame(function draw() {
+    s.requestAnimationFrame(draw);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, s.renderState.baseLayer.framebuffer);
+    gl.clearColor(...colors[i++ % colors.length], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  });
 };
 </script>
-</body>
-</html>
