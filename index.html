@@ -6,7 +6,7 @@
 <style>
   body {
     margin: 0;
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -34,62 +34,6 @@
     line-height: 1.5;
     color: #cfd8e3;
   }
-  .box {
-    max-width: 480px;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin: 16px 0;
-    text-align: left;
-  }
-  .instructions-box {
-    background: rgba(255, 195, 113, 0.12);
-    border: 2px solid #ffc371;
-  }
-  .instructions-box strong {
-    color: #ffc371;
-    display: block;
-    margin-bottom: 8px;
-    font-size: 1.05em;
-  }
-  .instructions-box ol {
-    margin: 0;
-    padding-left: 20px;
-    font-size: 0.9em;
-    color: #ffe7c2;
-    line-height: 1.6;
-  }
-  .seizure-box {
-    background: rgba(255, 60, 60, 0.15);
-    border: 2px solid #ff5f5f;
-  }
-  .seizure-box strong {
-    color: #ff8a8a;
-    display: block;
-    margin-bottom: 6px;
-    font-size: 1.05em;
-  }
-  .seizure-box p {
-    margin: 0;
-    font-size: 0.9em;
-    color: #ffd6d6;
-  }
-  label {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    max-width: 480px;
-    font-size: 0.9em;
-    color: #ffd6d6;
-    margin-top: 10px;
-    text-align: left;
-    cursor: pointer;
-  }
-  input[type="checkbox"] {
-    margin-top: 3px;
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-  }
   #go {
     margin-top: 24px;
     padding: 16px 40px;
@@ -102,13 +46,7 @@
     cursor: pointer;
     box-shadow: 0 4px 20px rgba(255, 95, 109, 0.4);
   }
-  #go:disabled {
-    background: #555;
-    color: #999;
-    box-shadow: none;
-    cursor: not-allowed;
-  }
-  #go:active:not(:disabled) {
+  #go:active {
     transform: scale(0.97);
   }
   #status {
@@ -126,41 +64,14 @@
 </head>
 <body>
   <h1>🩹 Quest Pixel Fix</h1>
-  <p>Flashes full-screen colors to try to unstick a pixel.</p>
-
-  <div class="box instructions-box">
-    <strong>📋 Before you start</strong>
-    <ol>
-      <li>If you have SideQuest, make sure to turn off your proximity sensor.</li>
-      <li>If you don't have SideQuest, grab a piece of electrical tape and cover the proximity sensor.</li>
-      <li>If you don't know what the proximity sensor is, it's the small, shiny black sensor between your lenses.</li>
-    </ol>
-  </div>
-
-  <div class="box seizure-box">
-    <strong>⚠️ Seizure and headache warning</strong>
-    <p>
-      This tool displays rapid, full-screen flashing colors. Flashing or strobing light can trigger seizures in people with photosensitive epilepsy, even with no prior history, and can cause headaches, eye strain, or nausea in others. Never wear the headset while this is running. Do not use this if you or someone nearby has a history of seizures, without first consulting a doctor. Stop immediately and seek medical attention if anyone experiences dizziness, altered vision, eye or muscle twitching, loss of awareness, or disorientation. Use this entirely at your own risk.
-    </p>
-  </div>
-
-  <label>
-    <input type="checkbox" id="ack">
-    I have read the warning above and understand I must not wear the headset while the flashing runs.
-  </label>
-
-  <button id="go" disabled>Start</button>
+  <p>Flashes full-screen colors to try to unstick a pixel. Cover the headset's proximity sensor with tape first, so it doesn't fall asleep when set down.</p>
+  <button id="go">Start</button>
   <div id="status"></div>
-  <p class="warn">⚠️ Start it, then set the headset down without looking into the lenses.</p>
+  <p class="warn">⚠️ Do not wear the headset while this runs. Start it, then set the headset down without looking into the lenses.</p>
 
 <script>
 const go = document.getElementById('go');
-const ack = document.getElementById('ack');
 const status = document.getElementById('status');
-
-ack.onchange = () => {
-  go.disabled = !ack.checked;
-};
 
 go.onclick = async () => {
   if (!navigator.xr) {
@@ -175,7 +86,6 @@ go.onclick = async () => {
     session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
 
     go.style.display = 'none';
-    ack.parentElement.style.display = 'none';
     status.textContent = "Running — set the headset down now.";
 
     const colors = [
@@ -198,7 +108,6 @@ go.onclick = async () => {
 
     session.addEventListener('end', () => {
       go.style.display = 'inline-block';
-      ack.parentElement.style.display = 'flex';
       status.textContent = "Stopped.";
     });
   } catch (err) {
