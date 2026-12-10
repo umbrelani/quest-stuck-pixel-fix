@@ -5,6 +5,13 @@
 <title>Quest Pixel Fix</title>
 </head>
 <body>
+  <p><strong>Instructions:</strong></p>
+  <ol>
+    <li>If you have SideQuest, make sure to turn off your proximity sensor.</li>
+    <li>If you don't have SideQuest, grab a piece of electrical tape and cover the proximity sensor.</li>
+    <li>If you don't know what the proximity sensor is, it's the small, shiny black sensor between your lenses.</li>
+  </ol>
+
   <p><strong>Warning:</strong> flashing colors — do not wear the headset while this runs. Start it, then set the headset down.</p>
   <button id="go">Start</button>
   <p id="status"></p>
@@ -22,7 +29,7 @@ go.onclick = async () => {
 
   status.textContent = "Running — set the headset down now.";
 
-  const colors = [[1,0,0], [0,1,0], [0,0,1], [1,1,1], [0,0,0]];
+  const colors = [[1,0,0], [0,1,0], [0,0,1], [0,1,0], [1,0,0], [1,1,1], [0,0,0]];
   let i = 0;
   let lastSwitch = 0;
 
