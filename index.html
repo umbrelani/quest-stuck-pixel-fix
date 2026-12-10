@@ -1,3 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quest Pixel Fix</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, system-ui, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    background-size: 400% 400%;
+    animation: shift 10s ease infinite;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  @keyframes shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  h1 {
+    font-size: 1.8em;
+    margin-bottom: 0.2em;
+  }
+  p {
+    max-width: 480px;
+    line-height: 1.5;
+    color: #cfd8e3;
+  }
+  .box {
+    max-width: 480px;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .instructions-box {
+    background: rgba(255, 195, 113, 0.12);
+    border: 2px solid #ffc371;
+  }
+  .instructions-box strong {
+    color: #ffc371;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.05em;
+  }
+  .instructions-box ol {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.9em;
+    color: #ffe7c2;
+    line-height: 1.6;
+  }
+  .seizure-box {
+    background: rgba(255, 60, 60, 0.15);
+    border: 2px solid #ff5f5f;
+  }
+  .seizure-box strong {
+    color: #ff8a8a;
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.05em;
+  }
+  .seizure-box p {
+    margin: 0;
+    font-size: 0.9em;
+    color: #ffd6d6;
+  }
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 480px;
+    font-size: 0.9em;
+    color: #ffd6d6;
+    margin-top: 10px;
+    text-align: left;
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  #go {
+    margin-top: 24px;
+    padding: 16px 40px;
+    font-size: 1.2em;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff5f6d, #ffc371);
+    color: #1a1a2e;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255, 95, 109, 0.4);
+  }
+  #go:disabled {
+    background: #555;
+    color: #999;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  #go:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  #status {
+    margin-top: 16px;
+    font-size: 0.95em;
+    color: #ffc371;
+  }
+  .warn {
+    margin-top: 20px;
+    font-size: 0.85em;
+    color: #ff8a8a;
+    max-width: 480px;
+  }
+</style>
+</head>
+<body>
+  <h1>🩹 Quest Pixel Fix</h1>
+  <p>Flashes full-screen colors to try to unstick a pixel.</p>
+
+  <div class="box instructions-box">
+    <strong>📋 Before you start</strong>
+    <ol>
+      <li>If you have SideQuest, make sure to turn off your proximity sensor.</li>
+      <li>If you don't have SideQuest, grab a piece of electrical tape and cover the proximity sensor.</li>
+      <li>If you don't know what the proximity sensor is, it's the small, shiny black sensor between your lenses.</li>
+    </ol>
+  </div>
+
+  <div class="box seizure-box">
+    <strong>⚠️ Seizure and headache warning</strong>
+    <p>
+      This tool displays rapid, full-screen flashing colors. Flashing or strobing light can trigger seizures in people with photosensitive epilepsy, even with no prior history, and can cause headaches, eye strain, or nausea in others. Never wear the headset while this is running. Do not use this if you or someone nearby has a history of seizures, without first consulting a doctor. Stop immediately and seek medical attention if anyone experiences dizziness, altered vision, eye or muscle twitching, loss of awareness, or disorientation. Use this entirely at your own risk.
+    </p>
+  </div>
+
+  <label>
+    <input type="checkbox" id="ack">
+    I have read the warning above and understand I must not wear the headset while the flashing runs.
+  </label>
+
+  <button id="go" disabled>Start</button>
+  <div id="status"></div>
+  <p class="warn">⚠️ Start it, then set the headset down without looking into the lenses.</p>
+
 <script>
 const go = document.getElementById('go');
 const ack = document.getElementById('ack');
@@ -7,38 +162,6 @@ ack.onchange = () => {
   go.disabled = !ack.checked;
 };
 
-const vertexSrc = `
-  attribute vec2 position;
-  void main() {
-    gl_Position = vec4(position, 0.0, 1.0);
-  }
-`;
-
-const fragmentSrc = `
-  precision mediump float;
-  uniform float uTime;
-  float rand(vec2 co) {
-    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
-  }
-  void main() {
-    vec2 seed = gl_FragCoord.xy + uTime;
-    float r = rand(seed);
-    float g = rand(seed + 17.0);
-    float b = rand(seed + 41.0);
-    gl_FragColor = vec4(r, g, b, 1.0);
-  }
-`;
-
-function compileShader(gl, src, type) {
-  const shader = gl.createShader(type);
-  gl.shaderSource(shader, src);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(shader));
-  }
-  return shader;
-}
-
 go.onclick = async () => {
   if (!navigator.xr) {
     status.textContent = "WebXR not available in this browser.";
@@ -46,52 +169,31 @@ go.onclick = async () => {
   }
   try {
     const session = await navigator.xr.requestSession('immersive-vr');
-
-    // Request the highest refresh rate the headset supports (Oculus Browser extension).
-    if (session.supportedFrameRates && session.updateTargetFrameRate) {
-      const maxRate = Math.max(...session.supportedFrameRates);
-      try {
-        await session.updateTargetFrameRate(maxRate);
-        status.textContent = "Running at " + maxRate + "Hz — set the headset down now.";
-      } catch (e) {
-        status.textContent = "Running — set the headset down now.";
-      }
-    } else {
-      status.textContent = "Running — set the headset down now.";
-    }
-
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl', { xrCompatible: true });
     await gl.makeXRCompatible();
     session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
 
-    const program = gl.createProgram();
-    gl.attachShader(program, compileShader(gl, vertexSrc, gl.VERTEX_SHADER));
-    gl.attachShader(program, compileShader(gl, fragmentSrc, gl.FRAGMENT_SHADER));
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
-
-    const posLoc = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const timeLoc = gl.getUniformLocation(program, 'uTime');
-
     go.style.display = 'none';
     ack.parentElement.style.display = 'none';
+    status.textContent = "Running — set the headset down now.";
+
+    const colors = [
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+      [1, 1, 1], [0, 0, 0], [1, 1, 0], [0, 1, 1], [1, 0, 1]
+    ];
+    let i = 0;
+    let lastSwitch = 0;
 
     session.requestAnimationFrame(function draw(time, frame) {
       session.requestAnimationFrame(draw);
-      const layer = session.renderState.baseLayer;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-      gl.viewport(0, 0, layer.framebufferWidth, layer.framebufferHeight);
-      gl.uniform1f(timeLoc, time);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (time - lastSwitch > 200) {
+        i = (i + 1) % colors.length;
+        lastSwitch = time;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, session.renderState.baseLayer.framebuffer);
+      gl.clearColor(colors[i][0], colors[i][1], colors[i][2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
     });
 
     session.addEventListener('end', () => {
@@ -104,3 +206,5 @@ go.onclick = async () => {
   }
 };
 </script>
+</body>
+</html>
