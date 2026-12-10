@@ -1,17 +1,42 @@
-<button id="go">Start (headset OFF your head)</button>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quest Pixel Fix</title>
+</head>
+<body>
+  <p><strong>Warning:</strong> flashing colors — do not wear the headset while this runs. Start it, then set the headset down.</p>
+  <button id="go">Start</button>
+  <p id="status"></p>
+
 <script>
+const go = document.getElementById('go');
+const status = document.getElementById('status');
+
 go.onclick = async () => {
-  const s = await navigator.xr.requestSession('immersive-vr');
-  const gl = document.createElement('canvas').getContext('webgl', {xrCompatible: true});
+  const session = await navigator.xr.requestSession('immersive-vr');
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', { xrCompatible: true });
   await gl.makeXRCompatible();
-  s.updateRenderState({baseLayer: new XRWebGLLayer(s, gl)});
+  session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+
+  status.textContent = "Running — set the headset down now.";
+
   const colors = [[1,0,0], [0,1,0], [0,0,1], [1,1,1], [0,0,0]];
   let i = 0;
-  s.requestAnimationFrame(function draw() {
-    s.requestAnimationFrame(draw);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, s.renderState.baseLayer.framebuffer);
-    gl.clearColor(...colors[i++ % colors.length], 1);
+  let lastSwitch = 0;
+
+  session.requestAnimationFrame(function draw(time) {
+    session.requestAnimationFrame(draw);
+    if (time - lastSwitch > 200) {
+      i = (i + 1) % colors.length;
+      lastSwitch = time;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, session.renderState.baseLayer.framebuffer);
+    gl.clearColor(colors[i][0], colors[i][1], colors[i][2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
   });
 };
 </script>
+</body>
+</html>
